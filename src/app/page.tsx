@@ -6,6 +6,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { PAGE_SIZE } from "@/lib/config";
 import { getEventIdPage, getEvents, getRefs, getUserGoing } from "@/lib/data/queries";
 import { filtersToQuery, parseFilters, type SearchParams } from "@/lib/filters";
+import { goingErrorEventId } from "@/lib/going/messages";
 
 type Props = { searchParams: Promise<SearchParams> };
 
@@ -24,7 +25,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
  * the tagged data cache: a repeat visit doesn't touch the slow storage.
  */
 export default async function HomePage({ searchParams }: Props) {
-  const filters = parseFilters(await searchParams);
+  const params = await searchParams;
+  const filters = parseFilters(params);
+  const failedGoingId = goingErrorEventId(params);
   const [refs, idPage, user] = await Promise.all([getRefs(), getEventIdPage(filters), getSessionUser()]);
   const [events, going] = await Promise.all([getEvents(idPage.ids), user ? getUserGoing(user.id) : null]);
   const goingIds = new Set(going?.ids ?? []);
@@ -53,6 +56,7 @@ export default async function HomePage({ searchParams }: Props) {
               going={goingIds.has(event.id)}
               goingAsOf={going?.fetchedAt ?? event.fetchedAt}
               returnTo={returnTo}
+              goingFailed={event.id === failedGoingId}
             />
           ))}
         </div>

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { EventCard } from "@/components/EventCard";
 import { requireUser } from "@/lib/auth/session";
 import { getEvents, getRefs, getUserGoing } from "@/lib/data/queries";
+import type { SearchParams } from "@/lib/filters";
+import { goingErrorEventId } from "@/lib/going/messages";
 
 export const metadata: Metadata = { title: "Мої події", robots: { index: false } };
 
@@ -11,8 +13,9 @@ export const metadata: Metadata = { title: "Мої події", robots: { index:
  * cached under that user's own tag, and the HTML is sent with
  * `Cache-Control: private, no-store` (middleware) — no shared caching anywhere.
  */
-export default async function MePage() {
+export default async function MePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const user = await requireUser("/me");
+  const failedGoingId = goingErrorEventId(await searchParams);
   const [refs, going] = await Promise.all([getRefs(), getUserGoing(user.id)]);
   const events = await getEvents(going.ids);
 
@@ -38,6 +41,7 @@ export default async function MePage() {
               going
               goingAsOf={going.fetchedAt}
               returnTo="/me"
+              goingFailed={event.id === failedGoingId}
             />
           ))}
         </div>

@@ -7,9 +7,11 @@ import { Seats, SeatsFallback } from "@/components/Seats";
 import { getSessionUser } from "@/lib/auth/session";
 import { getComments, getEvent, getRefs, getUserGoing } from "@/lib/data/queries";
 import { formatPrice, formatStartsAt, parseEventId } from "@/lib/format";
+import type { SearchParams } from "@/lib/filters";
+import { goingErrorEventId } from "@/lib/going/messages";
 import { toPublicComment } from "@/lib/http";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> };
 
 async function loadEvent(rawId: string) {
   const id = parseEventId(rawId);
@@ -31,9 +33,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * on edits / marks / comments) and is in the first HTML flush. Seats come
  * from the 2-second ticket service inside <Suspense> and stream in later.
  */
-export default async function EventPage({ params }: Props) {
+export default async function EventPage({ params, searchParams }: Props) {
   const event = await loadEvent((await params).id);
   if (!event) notFound();
+  const goingFailed = goingErrorEventId(await searchParams) === event.id;
 
   const [refs, user, comments] = await Promise.all([getRefs(), getSessionUser(), getComments(event.id)]);
   const going = user ? await getUserGoing(user.id) : null;
@@ -80,6 +83,7 @@ export default async function EventPage({ params }: Props) {
         }}
         returnTo={path}
         size="lg"
+        failed={goingFailed}
       />
       <div className="event-description" data-testid="description">
         {event.description.split("\n").map((p, i) => (

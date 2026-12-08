@@ -11,9 +11,11 @@ interface Props {
   going: boolean;
   goingAsOf: number;
   returnTo: string;
+  /** The no-JS "Піду" post for this card just failed. */
+  goingFailed?: boolean;
 }
 
-export function EventCard({ event, city, category, user, going, goingAsOf, returnTo }: Props) {
+export function EventCard({ event, city, category, user, going, goingAsOf, returnTo, goingFailed = false }: Props) {
   return (
     <article className="card" data-testid="event-card" data-event-id={event.id}>
       <Link href={`/events/${event.id}`} className="card-cover">
@@ -37,6 +39,7 @@ export function EventCard({ event, city, category, user, going, goingAsOf, retur
             userId={user?.id ?? null}
             initial={{ going, count: event.goingCount, asOf: Math.min(event.fetchedAt, goingAsOf) }}
             returnTo={returnTo}
+            failed={goingFailed}
           />
         </div>
       </div>

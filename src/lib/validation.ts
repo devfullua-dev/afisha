@@ -1,6 +1,16 @@
 import { z } from "zod";
 import { ALL_COVERS } from "@/lib/db/seed-data";
 
+/**
+ * `YYYY-MM-DDTHH:mm` that names a real calendar moment. JS Date silently rolls
+ * over impossible values (2025-02-30 → 2025-03-02, 24:00 → next day), so the
+ * parsed value must format back to exactly the same string.
+ */
+export function isRealDateTime(value: string): boolean {
+  const d = new Date(`${value}:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 16) === value;
+}
+
 /** Shared by the studio form (client) and the server action (server). */
 export const eventEditSchema = z.object({
   title: z
@@ -13,15 +23,19 @@ export const eventEditSchema = z.object({
     .trim()
     .min(20, "Опис: мінімум 20 символів")
     .max(5000, "Опис: максимум 5000 символів"),
-  price: z.coerce
-    .number({ error: "Ціна має бути числом" })
-    .int("Ціна — ціле число гривень")
-    .min(0, "Ціна не може бути від'ємною")
-    .max(100_000, "Ціна: не більше 100 000 ₴"),
+  // Required and digits only: z.coerce.number("") would be 0 ("Безкоштовно"),
+  // and coercion would also let through "1e3", " 0x10" and the like.
+  price: z
+    .string()
+    .trim()
+    .min(1, "Вкажіть ціну (0 — безкоштовно)")
+    .regex(/^\d+$/, "Ціна — ціле число гривень, лише цифри")
+    .transform(Number)
+    .pipe(z.number().max(100_000, "Ціна: не більше 100 000 ₴")),
   startsAt: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Вкажіть дату і час")
-    .refine((v) => !Number.isNaN(new Date(`${v}:00Z`).getTime()), "Некоректна дата"),
+    .refine(isRealDateTime, "Такої дати або часу не існує"),
   cover: z.string().refine((v) => ALL_COVERS.includes(v), "Оберіть обкладинку зі списку"),
 });
 

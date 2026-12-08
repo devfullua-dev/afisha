@@ -141,6 +141,51 @@ describe("user isolation", () => {
     expect(revalidated).toEqual(expect.arrayContaining(["user:5:going", "user:6:going"]));
   });
 
+  describe("no-JS form posts", () => {
+    const postForm = async (id: string, fields: Record<string, string>) => {
+      const fd = new FormData();
+      for (const [k, v] of Object.entries(fields)) fd.set(k, v);
+      const res = await goingRoute.POST(new Request(`http://test/api/events/${id}/going`, { method: "POST", body: fd }), {
+        params: Promise.resolve({ id }),
+      });
+      const location = new URL(res.headers.get("location") ?? "http://test/none");
+      return { status: res.status, path: location.pathname, query: location.searchParams };
+    };
+    const marks = (userId: number, eventId: number) =>
+      getDb().prepare("SELECT going_count AS c, (SELECT COUNT(*) FROM attendances WHERE user_id = ? AND event_id = ?) AS mine FROM events WHERE id = ?").get(userId, eventId, eventId);
+
+    it("FAIL_RATE=1: 303 back with ?goingError=<id>, filters and page kept, DB unchanged", async () => {
+      loginAs(5);
+      process.env.FAIL_RATE = "1";
+      const before = marks(5, 23);
+      const res = await postForm("23", { going: "true", returnTo: "/?city=lviv&page=2" });
+      expect(res.status).toBe(303);
+      expect(res.path).toBe("/");
+      expect(res.query.get("city")).toBe("lviv");
+      expect(res.query.get("page")).toBe("2");
+      expect(res.query.get("goingError")).toBe("23");
+      expect(marks(5, 23)).toEqual(before);
+    });
+
+    it("malformed request (no `going` value) → 303 back with ?goingError=<id>", async () => {
+      loginAs(5);
+      const res = await postForm("24", { returnTo: "/events/24" });
+      expect(res.status).toBe(303);
+      expect(res.path).toBe("/events/24");
+      expect(res.query.get("goingError")).toBe("24");
+    });
+
+    it("the marker does not stick: a later successful post drops it from returnTo", async () => {
+      loginAs(5);
+      getDb().prepare("DELETE FROM attendances WHERE user_id = 5 AND event_id = 25").run();
+      const res = await postForm("25", { going: "true", returnTo: "/?city=lviv&goingError=25" });
+      expect(res.status).toBe(303);
+      expect(res.query.get("city")).toBe("lviv");
+      expect(res.query.has("goingError")).toBe(false);
+      expect(marks(5, 25)).toMatchObject({ mine: 1 });
+    });
+  });
+
   it("anonymous request is rejected with 401 and writes nothing", async () => {
     const before = getDb().prepare("SELECT COUNT(*) AS n FROM attendances").get();
     const res = await post(22, true);
@@ -199,6 +244,18 @@ describe("studio server action", () => {
     expect(res.fieldErrors.title).toBeTruthy();
     expect(res.fieldErrors.price).toBeTruthy();
     expect(res.values.title).toBe("x"); // typed text is preserved
+  });
+
+  it("empty price and an impossible date are rejected on the server, nothing is written", async () => {
+    loginAs(1);
+    const id = ownEventId();
+    const before = getDb().prepare("SELECT price, starts_at FROM events WHERE id = ?").get(id);
+    const res = await saveEventAction(id, idle, form(id, { price: "", startsAt: "2025-02-30T19:00" }));
+    expect(res.status).toBe("error");
+    expect(res.fieldErrors.price).toMatch(/Вкажіть ціну/);
+    expect(res.fieldErrors.startsAt).toMatch(/не існує/);
+    expect(res.values.price).toBe(""); // what was typed is kept
+    expect(getDb().prepare("SELECT price, starts_at FROM events WHERE id = ?").get(id)).toEqual(before);
   });
 
   it("duplicate title (server-only rule) is reported on the title field", async () => {
