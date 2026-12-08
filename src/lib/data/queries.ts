@@ -12,18 +12,20 @@ import {
 } from "@/lib/db/repo";
 import { storageRead } from "@/lib/storage";
 import type { CommentRecord, EventFilters, EventRecord, User } from "@/lib/types";
+import { singleFlight } from "./single-flight";
 import { tags, ttl } from "./tags";
 
 /**
  * Cached reads. Lists cache only ids; entities are cached one per key/tag, so
- * an edit drops exactly one entry. Storage is touched only on a cache miss.
+ * an edit drops exactly one entry. Storage is touched only on a cache miss,
+ * and concurrent misses of the same key share one read (single-flight).
  */
 
 // ---------------------------------------------------------------- refs
 
 export function getRefs(): Promise<Refs> {
   return unstable_cache(
-    () => storageRead("refs (cities, categories, users)", (db) => selectRefs(db)),
+    () => singleFlight("refs", [tags.refs], () => storageRead("refs (cities, categories, users)", (db) => selectRefs(db))),
     ["refs"],
     { tags: [tags.refs], revalidate: ttl.refs },
   )();
@@ -41,10 +43,12 @@ export function getEventIdPage(filters: EventFilters): Promise<EventIdPage> {
   const key = JSON.stringify(filters);
   return unstable_cache(
     () =>
-      storageRead(
-        `events.ids ${key}`,
-        (db) => selectEventIds(db, filters),
-        (r) => `${r.ids.length}/${r.total}`,
+      singleFlight(`events:ids ${key}`, [tags.eventIds], () =>
+        storageRead(
+          `events.ids ${key}`,
+          (db) => selectEventIds(db, filters),
+          (r) => `${r.ids.length}/${r.total}`,
+        ),
       ),
     ["events:ids", key],
     { tags: [tags.eventIds], revalidate: ttl.eventIds },
@@ -54,10 +58,12 @@ export function getEventIdPage(filters: EventFilters): Promise<EventIdPage> {
 export function getOrganizerEventIds(organizerId: number): Promise<number[]> {
   return unstable_cache(
     () =>
-      storageRead(
-        `events.idsByOrganizer id=${organizerId}`,
-        (db) => selectEventIdsByOrganizer(db, organizerId),
-        (r) => `${r.length} ids`,
+      singleFlight(`events:ids:organizer ${organizerId}`, [tags.eventIds], () =>
+        storageRead(
+          `events.idsByOrganizer id=${organizerId}`,
+          (db) => selectEventIdsByOrganizer(db, organizerId),
+          (r) => `${r.length} ids`,
+        ),
       ),
     ["events:ids:organizer", String(organizerId)],
     { tags: [tags.eventIds], revalidate: ttl.eventIds },
@@ -73,14 +79,15 @@ export interface UserGoing {
 /** Personal data: the key and tag contain the verified session user's id. */
 export function getUserGoing(userId: number): Promise<UserGoing> {
   return unstable_cache(
-    async () => {
-      const ids = await storageRead(
-        `attendance.going user=${userId}`,
-        (db) => selectGoingEventIds(db, userId),
-        (r) => `${r.length} ids`,
-      );
-      return { ids, fetchedAt: Date.now() };
-    },
+    () =>
+      singleFlight(`user-going ${userId}`, [tags.userGoing(userId)], async () => {
+        const ids = await storageRead(
+          `attendance.going user=${userId}`,
+          (db) => selectGoingEventIds(db, userId),
+          (r) => `${r.length} ids`,
+        );
+        return { ids, fetchedAt: Date.now() };
+      }),
     ["user-going", String(userId)],
     { tags: [tags.userGoing(userId)], revalidate: ttl.userGoing },
   )();
@@ -90,7 +97,9 @@ export function getUserGoing(userId: number): Promise<UserGoing> {
 
 /**
  * Batcher: entity cache misses that happen within the same tick are collected
- * and loaded with a single `WHERE id IN (…)` read.
+ * and loaded with a single `WHERE id IN (…)` read. On top of it, single-flight
+ * per id: an event that is already being read in an earlier batch is not put
+ * into a new one — the caller waits for that read instead.
  */
 type Pending = Map<number, Array<{ resolve: (e: EventRecord | null) => void; reject: (err: unknown) => void }>>;
 let pending: Pending | null = null;
@@ -114,6 +123,10 @@ function flush(batch: Pending): void {
 }
 
 function loadEvent(id: number): Promise<EventRecord | null> {
+  return singleFlight(`event ${id}`, [tags.event(id)], () => enqueueEvent(id));
+}
+
+function enqueueEvent(id: number): Promise<EventRecord | null> {
   return new Promise((resolve, reject) => {
     if (!pending) {
       const batch: Pending = new Map();
@@ -148,10 +161,12 @@ export async function getEvents(ids: readonly number[]): Promise<EventRecord[]> 
 export function getComments(eventId: number): Promise<CommentRecord[]> {
   return unstable_cache(
     () =>
-      storageRead(
-        `comments event=${eventId}`,
-        (db) => selectComments(db, eventId),
-        (r) => `${r.length} rows`,
+      singleFlight(`comments ${eventId}`, [tags.comments(eventId)], () =>
+        storageRead(
+          `comments event=${eventId}`,
+          (db) => selectComments(db, eventId),
+          (r) => `${r.length} rows`,
+        ),
       ),
     ["comments", String(eventId)],
     { tags: [tags.comments(eventId)], revalidate: ttl.comments },

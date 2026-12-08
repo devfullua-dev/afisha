@@ -3,7 +3,14 @@ import { revalidateTag } from "next/cache";
 import { insertComment, updateEventFields, upsertGoing, type UpdateEventResult } from "@/lib/db/repo";
 import { storageWrite } from "@/lib/storage";
 import type { CommentRecord, EventEditable, EventRecord, GoingState } from "@/lib/types";
+import { forgetInFlight } from "./single-flight";
 import { tags } from "./tags";
+
+/** Invalidate tags; reads already in flight for them are detached first (see single-flight.ts). */
+function invalidate(...tagList: string[]): void {
+  forgetInFlight(tagList);
+  for (const tag of tagList) revalidateTag(tag);
+}
 
 /**
  * Writes + pinpoint invalidation. A failed write (StorageWriteError) throws
@@ -17,8 +24,7 @@ export async function setGoing(userId: number, eventId: number, going: boolean):
     upsertGoing(db, userId, eventId, going, now),
   );
   if (result.changed) {
-    revalidateTag(tags.event(eventId));
-    revalidateTag(tags.userGoing(userId));
+    invalidate(tags.event(eventId), tags.userGoing(userId));
   }
   return { going: result.going, count: result.count, asOf: Date.now() };
 }
@@ -34,7 +40,7 @@ export async function addComment(input: {
   const comment = await storageWrite(`comment event=${input.eventId} user=${input.userId}`, (db) =>
     insertComment(db, { ...input, now }),
   );
-  revalidateTag(tags.comments(input.eventId));
+  invalidate(tags.comments(input.eventId));
   return comment;
 }
 
@@ -52,8 +58,8 @@ export async function updateEvent(
     updateEventFields(db, event.id, organizerId, patch, now),
   );
   if (result === "updated") {
-    revalidateTag(tags.event(event.id));
-    if (patch.startsAt !== event.startsAt) revalidateTag(tags.eventIds);
+    if (patch.startsAt !== event.startsAt) invalidate(tags.event(event.id), tags.eventIds);
+    else invalidate(tags.event(event.id));
   }
   return result;
 }

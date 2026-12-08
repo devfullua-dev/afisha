@@ -34,12 +34,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * from the 2-second ticket service inside <Suspense> and stream in later.
  */
 export default async function EventPage({ params, searchParams }: Props) {
-  const event = await loadEvent((await params).id);
-  if (!event) notFound();
-  const goingFailed = goingErrorEventId(await searchParams) === event.id;
+  const id = parseEventId((await params).id);
+  if (id === null) notFound(); // not even a number: nothing to read
 
-  const [refs, user, comments] = await Promise.all([getRefs(), getSessionUser(), getComments(event.id)]);
-  const going = user ? await getUserGoing(user.id) : null;
+  // No waterfall: every independent read starts right away. The user's marks
+  // depend only on the session, not on the event, so they chain off the session.
+  const userPromise = getSessionUser();
+  const goingPromise = userPromise.then((u) => (u ? getUserGoing(u.id) : null));
+  const [event, comments, refs, user, going, query] = await Promise.all([
+    getEvent(id),
+    getComments(id),
+    getRefs(),
+    userPromise,
+    goingPromise,
+    searchParams,
+  ]);
+  if (!event) notFound();
+  const goingFailed = goingErrorEventId(query) === event.id;
   const city = refs.cities.find((c) => c.id === event.cityId);
   const category = refs.categories.find((c) => c.id === event.categoryId);
   const organizer = refs.users.find((u) => u.id === event.organizerId);
