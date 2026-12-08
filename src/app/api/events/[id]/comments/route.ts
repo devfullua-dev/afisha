@@ -19,17 +19,17 @@ export async function GET(_request: Request, { params }: Ctx) {
 export async function POST(request: Request, { params }: Ctx) {
   const eventId = parseEventId((await params).id);
   const user = await getSessionUser();
-  if (!user) return json({ error: "Войдите, чтобы комментировать." }, 401);
-  if (eventId === null || !(await getEvent(eventId))) return json({ error: "Событие не найдено." }, 404);
+  if (!user) return json({ error: "Увійдіть, щоб коментувати." }, 401);
+  if (eventId === null || !(await getEvent(eventId))) return json({ error: "Подію не знайдено." }, 404);
 
   const parsed = commentSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return json({ error: parsed.error.issues[0]?.message ?? "Некорректный комментарий." }, 400);
+  if (!parsed.success) return json({ error: parsed.error.issues[0]?.message ?? "Некоректний коментар." }, 400);
 
   try {
     const comment = await addComment({ eventId, userId: user.id, ...parsed.data });
     return json({ comment: toPublicComment(comment, user.id) }, 201);
   } catch (err) {
     if (!(err instanceof StorageWriteError)) throw err;
-    return json({ error: "Не отправлено: сбой сервера. Текст сохранён — попробуйте ещё раз." }, 503);
+    return json({ error: "Не надіслано: збій сервера. Текст збережено — спробуйте ще раз." }, 503);
   }
 }

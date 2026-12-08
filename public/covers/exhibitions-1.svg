@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Выставки">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Виставки">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#042f2e"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>
 <rect width="800" height="450" fill="url(#g)"/><rect x="207" y="110" width="200" height="240" fill="none" stroke="#fff" stroke-width="10" opacity="0.5"/><rect x="430" y="147" width="190" height="150" fill="#fff" opacity="0.25"/>
-<text x="40" y="410" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#fff" opacity="0.9">Выставки</text>
+<text x="40" y="410" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#fff" opacity="0.9">Виставки</text>
 </svg>

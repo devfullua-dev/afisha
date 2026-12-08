@@ -9,11 +9,11 @@ import type { Category, City, EventFilters } from "@/lib/types";
  */
 export function Filters({ filters, cities, categories }: { filters: EventFilters; cities: City[]; categories: Category[] }) {
   return (
-    <Form action="/" className="filters" aria-label="Фильтры" key={JSON.stringify(filters)}>
+    <Form action="/" className="filters" aria-label="Фільтри" key={JSON.stringify(filters)}>
       <label>
-        Город
+        Місто
         <select name="city" defaultValue={filters.city ?? ""}>
-          <option value="">Все города</option>
+          <option value="">Усі міста</option>
           {cities.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.name}
@@ -22,9 +22,9 @@ export function Filters({ filters, cities, categories }: { filters: EventFilters
         </select>
       </label>
       <label>
-        Категория
+        Категорія
         <select name="category" defaultValue={filters.category ?? ""}>
-          <option value="">Все категории</option>
+          <option value="">Усі категорії</option>
           {categories.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.name}
@@ -33,26 +33,26 @@ export function Filters({ filters, cities, categories }: { filters: EventFilters
         </select>
       </label>
       <label>
-        С
+        З
         <input type="date" name="from" defaultValue={filters.from ?? ""} />
       </label>
       <label>
-        По
+        До
         <input type="date" name="to" defaultValue={filters.to ?? ""} />
       </label>
       <label>
-        Сортировка
+        Сортування
         <select name="sort" defaultValue={filters.sort}>
-          <option value="asc">Сначала ближайшие</option>
-          <option value="desc">Сначала поздние</option>
+          <option value="asc">Спочатку найближчі</option>
+          <option value="desc">Спочатку пізніші</option>
         </select>
       </label>
       <div className="filters-actions">
         <button type="submit" className="btn">
-          Показать
+          Показати
         </button>
         <Link href="/" className="btn btn-outline">
-          Сбросить
+          Скинути
         </Link>
       </div>
     </Form>

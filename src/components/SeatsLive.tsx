@@ -61,10 +61,10 @@ export function SeatsLive({ eventId, initial, renderId }: { eventId: number; ini
 
   return (
     <span className="seats" data-testid="seats">
-      Свободных мест: <strong>{stale ? "…" : seats.available}</strong> из{" "}
+      Вільних місць: <strong>{stale ? "…" : seats.available}</strong> з{" "}
       {seats.capacity}{" "}
       <small className="muted">
-        {refreshing ? "обновляем…" : `проверено ${formatInstant(seats.checkedAt)}`}
+        {refreshing ? "оновлюємо…" : `перевірено ${formatInstant(seats.checkedAt)}`}
       </small>
     </span>
   );

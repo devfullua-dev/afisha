@@ -8,7 +8,7 @@ import { parseEventId } from "@/lib/format";
 import { formValuesFromEvent } from "@/lib/studio";
 import { saveEventAction } from "../actions";
 
-export const metadata: Metadata = { title: "Редактирование события", robots: { index: false } };
+export const metadata: Metadata = { title: "Редагування події", robots: { index: false } };
 
 export default async function StudioEventPage({ params }: { params: Promise<{ id: string }> }) {
   const rawId = (await params).id;
@@ -19,9 +19,9 @@ export default async function StudioEventPage({ params }: { params: Promise<{ id
   return (
     <>
       <p>
-        <Link href="/studio">← Мои события</Link>
+        <Link href="/studio">← Мої події</Link>
       </p>
-      <h1>Редактирование</h1>
+      <h1>Редагування</h1>
       <EventEditForm
         eventId={event.id}
         initial={formValuesFromEvent(event)}

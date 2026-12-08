@@ -4,7 +4,7 @@ import { requireOrganizer } from "@/lib/auth/session";
 import { getEvents, getOrganizerEventIds, getRefs } from "@/lib/data/queries";
 import { formatPrice, formatStartsAt } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Кабинет организатора", robots: { index: false } };
+export const metadata: Metadata = { title: "Кабінет організатора", robots: { index: false } };
 
 export default async function StudioPage() {
   const user = await requireOrganizer("/studio");
@@ -13,18 +13,18 @@ export default async function StudioPage() {
 
   return (
     <>
-      <h1>Кабинет организатора</h1>
+      <h1>Кабінет організатора</h1>
       <p className="muted">
-        {user.name} · ваших событий: {events.length}
+        {user.name} · ваших подій: {events.length}
       </p>
       <table className="studio-table" data-testid="studio-events">
         <thead>
           <tr>
-            <th>Событие</th>
-            <th>Когда</th>
-            <th>Город</th>
-            <th>Цена</th>
-            <th>Пойдут</th>
+            <th>Подія</th>
+            <th>Коли</th>
+            <th>Місто</th>
+            <th>Ціна</th>
+            <th>Підуть</th>
             <th />
           </tr>
         </thead>
@@ -40,7 +40,7 @@ export default async function StudioPage() {
               <td>{e.goingCount}</td>
               <td>
                 <Link href={`/studio/${e.id}`} className="btn btn-small">
-                  Редактировать
+                  Редагувати
                 </Link>
               </td>
             </tr>

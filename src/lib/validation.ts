@@ -6,23 +6,23 @@ export const eventEditSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(3, "Название: минимум 3 символа")
-    .max(120, "Название: максимум 120 символов"),
+    .min(3, "Назва: мінімум 3 символи")
+    .max(120, "Назва: максимум 120 символів"),
   description: z
     .string()
     .trim()
-    .min(20, "Описание: минимум 20 символов")
-    .max(5000, "Описание: максимум 5000 символов"),
+    .min(20, "Опис: мінімум 20 символів")
+    .max(5000, "Опис: максимум 5000 символів"),
   price: z.coerce
-    .number({ error: "Цена должна быть числом" })
-    .int("Цена — целое число гривен")
-    .min(0, "Цена не может быть отрицательной")
-    .max(100_000, "Цена: не больше 100 000 ₴"),
+    .number({ error: "Ціна має бути числом" })
+    .int("Ціна — ціле число гривень")
+    .min(0, "Ціна не може бути від'ємною")
+    .max(100_000, "Ціна: не більше 100 000 ₴"),
   startsAt: z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Укажите дату и время")
-    .refine((v) => !Number.isNaN(new Date(`${v}:00Z`).getTime()), "Некорректная дата"),
-  cover: z.string().refine((v) => ALL_COVERS.includes(v), "Выберите обложку из списка"),
+    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Вкажіть дату і час")
+    .refine((v) => !Number.isNaN(new Date(`${v}:00Z`).getTime()), "Некоректна дата"),
+  cover: z.string().refine((v) => ALL_COVERS.includes(v), "Оберіть обкладинку зі списку"),
 });
 
 export type EventEditInput = z.input<typeof eventEditSchema>;
@@ -42,7 +42,7 @@ export function fieldErrorsFrom(error: z.ZodError): FieldErrors {
 }
 
 export const commentSchema = z.object({
-  text: z.string().trim().min(1, "Комментарий пуст").max(1000, "Не больше 1000 символов"),
+  text: z.string().trim().min(1, "Коментар порожній").max(1000, "Не більше 1000 символів"),
   clientId: z.string().regex(/^[A-Za-z0-9-]{8,64}$/, "bad clientId"),
 });
 

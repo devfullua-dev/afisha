@@ -3,10 +3,10 @@
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <div className="notice">
-      <h1>Что-то пошло не так</h1>
-      <p>Попробуйте обновить страницу.</p>
+      <h1>Щось пішло не так</h1>
+      <p>Спробуйте оновити сторінку.</p>
       <button type="button" className="btn" onClick={reset}>
-        Повторить
+        Повторити
       </button>
     </div>
   );

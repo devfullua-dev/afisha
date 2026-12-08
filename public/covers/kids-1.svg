@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Детям">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Дітям">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#052e16"/><stop offset="1" stop-color="#4ade80"/></linearGradient></defs>
 <rect width="800" height="450" fill="url(#g)"/><circle cx="127" cy="157" r="30" fill="#fff" opacity="0.3"/><circle cx="237" cy="254" r="43" fill="#fff" opacity="0.3"/><circle cx="347" cy="351" r="56" fill="#fff" opacity="0.3"/><circle cx="457" cy="208" r="69" fill="#fff" opacity="0.3"/><circle cx="567" cy="305" r="42" fill="#fff" opacity="0.3"/><circle cx="677" cy="162" r="55" fill="#fff" opacity="0.3"/><circle cx="787" cy="259" r="68" fill="#fff" opacity="0.3"/>
-<text x="40" y="410" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#fff" opacity="0.9">Детям</text>
+<text x="40" y="410" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#fff" opacity="0.9">Дітям</text>
 </svg>

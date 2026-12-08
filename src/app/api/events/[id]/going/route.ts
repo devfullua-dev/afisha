@@ -29,12 +29,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   if (!user) {
     return asJson
-      ? json({ error: "Войдите, чтобы отмечать события." }, 401)
+      ? json({ error: "Увійдіть, щоб відмічати події." }, 401)
       : redirectTo(request, `/login?next=${encodeURIComponent(returnTo)}`);
   }
-  if (eventId === null || going === null) return json({ error: "Некорректный запрос." }, 400);
+  if (eventId === null || going === null) return json({ error: "Некоректний запит." }, 400);
   const event = await getEvent(eventId);
-  if (!event) return json({ error: "Событие не найдено." }, 404);
+  if (!event) return json({ error: "Подію не знайдено." }, 404);
 
   try {
     const state = await setGoing(user.id, eventId, going);
@@ -42,7 +42,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   } catch (err) {
     if (!(err instanceof StorageWriteError)) throw err;
     return asJson
-      ? json({ error: "Не удалось сохранить отметку: ошибка записи на сервере. Отметка возвращена, попробуйте ещё раз." }, 503)
+      ? json({ error: "Не вдалося зберегти позначку: помилка запису на сервері. Позначку повернуто, спробуйте ще раз." }, 503)
       : redirectTo(request, returnTo);
   }
 }

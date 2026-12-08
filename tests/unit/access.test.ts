@@ -209,7 +209,7 @@ describe("studio server action", () => {
     }[];
     if (!a || !b) throw new Error("seed has too few events");
     const res = await saveEventAction(a.id, idle, form(a.id, { title: b.title }));
-    expect(res.fieldErrors.title).toMatch(/уже есть/);
+    expect(res.fieldErrors.title).toMatch(/вже є/);
   });
 
   it("saving invalidates only that event (id lists only when the date changes)", async () => {
@@ -231,7 +231,7 @@ describe("studio server action", () => {
     const before = getDb().prepare("SELECT price FROM events WHERE id = ?").get(id);
     const res = await saveEventAction(id, idle, form(id, { price: "999" }));
     expect(res.status).toBe("error");
-    expect(res.formError).toMatch(/сбой/i);
+    expect(res.formError).toMatch(/збій/i);
     expect(getDb().prepare("SELECT price FROM events WHERE id = ?").get(id)).toEqual(before);
     expect(revalidated).toEqual([]);
   });

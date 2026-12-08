@@ -17,10 +17,10 @@ test("вход → «Пойду» на афише → событие появи�
   await card.getByTestId("going-button").click();
   // optimistic: changes immediately, before the 500 ms write finishes
   await expect(card.getByTestId("going-button")).toHaveAttribute("aria-pressed", "true", { timeout: 300 });
-  await expect(counter).toHaveText(`Пойдут: ${before + 1}`);
+  await expect(counter).toHaveText(`Підуть: ${before + 1}`);
   await save;
 
-  await page.getByRole("link", { name: "Мои события" }).click();
+  await page.getByRole("link", { name: "Мої події" }).click();
   await expect(page).toHaveURL(/\/me$/);
   const mine = page.getByTestId("my-events");
   await expect(mine.locator(`[data-event-id="${eventId}"]`)).toBeVisible();
@@ -44,12 +44,12 @@ test("7 быстрых нажатий: экран и сервер совпада
   const expectedPressed = !startPressed;
   await expect(button).toHaveAttribute("aria-pressed", String(expectedPressed));
   const expectedCount = startCount + (expectedPressed ? 1 : -1);
-  await expect(counter).toHaveText(`Пойдут: ${expectedCount}`);
+  await expect(counter).toHaveText(`Підуть: ${expectedCount}`);
 
   // server agrees: a fresh page load shows the same state
   await page.reload();
   await expect(page.getByTestId("going-button")).toHaveAttribute("aria-pressed", String(expectedPressed));
-  await expect(page.getByTestId("going-count")).toHaveText(`Пойдут: ${expectedCount}`);
+  await expect(page.getByTestId("going-count")).toHaveText(`Підуть: ${expectedCount}`);
   void request;
 });
 

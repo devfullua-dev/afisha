@@ -6,12 +6,12 @@ export function Header({ user }: { user: User | null }) {
     <header className="site-header">
       <div className="container header-inner">
         <Link href="/" className="logo">
-          Афиша
+          Афіша
         </Link>
         <nav className="nav">
-          <Link href="/">События</Link>
-          {user ? <Link href="/me">Мои события</Link> : null}
-          {user?.role === "organizer" ? <Link href="/studio">Кабинет</Link> : null}
+          <Link href="/">Події</Link>
+          {user ? <Link href="/me">Мої події</Link> : null}
+          {user?.role === "organizer" ? <Link href="/studio">Кабінет</Link> : null}
         </nav>
         <div className="session">
           {user ? (
@@ -20,17 +20,17 @@ export function Header({ user }: { user: User | null }) {
                 {user.name}
               </span>
               <a href="/login" className="link">
-                Сменить
+                Змінити
               </a>
               <form method="post" action="/api/session/logout">
                 <button type="submit" className="link">
-                  Выйти
+                  Вийти
                 </button>
               </form>
             </>
           ) : (
             <a href="/login" className="btn btn-small">
-              Войти
+              Увійти
             </a>
           )}
         </div>

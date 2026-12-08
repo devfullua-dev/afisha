@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Концерты">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Концерти">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs>
 <rect width="800" height="450" fill="url(#g)"/><rect x="110" y="286" width="40" height="134" rx="20" fill="#fff" opacity="0.28"/><rect x="180" y="233" width="40" height="187" rx="20" fill="#fff" opacity="0.28"/><rect x="250" y="180" width="40" height="240" rx="20" fill="#fff" opacity="0.28"/><rect x="320" y="347" width="40" height="73" rx="20" fill="#fff" opacity="0.28"/><rect x="390" y="294" width="40" height="126" rx="20" fill="#fff" opacity="0.28"/><rect x="460" y="241" width="40" height="179" rx="20" fill="#fff" opacity="0.28"/><rect x="530" y="188" width="40" height="232" rx="20" fill="#fff" opacity="0.28"/><rect x="600" y="355" width="40" height="65" rx="20" fill="#fff" opacity="0.28"/><rect x="670" y="302" width="40" height="118" rx="20" fill="#fff" opacity="0.28"/>
-<text x="40" y="410" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#fff" opacity="0.9">Концерты</text>
+<text x="40" y="410" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#fff" opacity="0.9">Концерти</text>
 </svg>

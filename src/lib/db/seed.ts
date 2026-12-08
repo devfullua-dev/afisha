@@ -96,7 +96,7 @@ export function seedDatabase(db: Database.Database, now: Date = new Date()): str
       const hour = 10 + Math.floor(random() * 12);
       const minute = random() < 0.5 ? "00" : "30";
       const description = [
-        `«${baseTitle}» — ${category.name.toLowerCase()} в городе ${city.name}, площадка «${venue.replace(/[«»]/g, "")}».`,
+        `«${baseTitle}» — ${category.name.toLowerCase()} у місті ${city.name}, майданчик «${venue.replace(/[«»]/g, "")}».`,
         pick(random, DESCRIPTION_PARTS),
         pick(random, DESCRIPTION_PARTS),
         pick(random, DESCRIPTION_PARTS),

@@ -14,11 +14,11 @@ export async function Seats({ eventId, capacity }: { eventId: number; capacity: 
 export function SeatsFallback({ eventId }: { eventId: number }) {
   return (
     <span className="seats">
-      <span className="js-only muted">Свободных мест: уточняем в кассе…</span>
+      <span className="js-only muted">Вільних місць: уточнюємо в касі…</span>
       <noscript>
         <iframe
           src={`/events/${eventId}/seats`}
-          title="Свободные места"
+          title="Вільні місця"
           className="seats-frame"
           loading="eager"
         />

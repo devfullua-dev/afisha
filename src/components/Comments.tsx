@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { commentsReducer, fromServer, type PublicComment } from "@/lib/comments/state";
+import {
+  commentsReducer,
+  fromServer,
+  type PublicComment,
+} from "@/lib/comments/state";
 import { formatInstant } from "@/lib/format";
 
 interface Props {
@@ -12,7 +16,7 @@ interface Props {
 }
 
 /** Comments of other users appear within this interval (spec: ≤ 15 s). */
-export const COMMENTS_POLL_MS = 5000;
+export const COMMENTS_POLL_MS = 10000;
 
 function newClientId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -21,11 +25,19 @@ function newClientId(): string {
 }
 
 function isPublicComment(v: unknown): v is PublicComment {
-  return typeof v === "object" && v !== null && "id" in v && typeof v.id === "number" && "text" in v;
+  return (
+    typeof v === "object" &&
+    v !== null &&
+    "id" in v &&
+    typeof v.id === "number" &&
+    "text" in v
+  );
 }
 
 export function Comments({ eventId, initial, viewer, loginHref }: Props) {
-  const [items, dispatch] = useReducer(commentsReducer, initial, (list) => list.map(fromServer));
+  const [items, dispatch] = useReducer(commentsReducer, initial, (list) =>
+    list.map(fromServer),
+  );
   const [draft, setDraft] = useState("");
   const [draftError, setDraftError] = useState<string | null>(null);
   const pollSeq = useRef(0);
@@ -33,13 +45,23 @@ export function Comments({ eventId, initial, viewer, loginHref }: Props) {
   const poll = useCallback(async () => {
     const seq = ++pollSeq.current;
     try {
-      const res = await fetch(`/api/events/${eventId}/comments`, { cache: "no-store" });
+      const res = await fetch(`/api/events/${eventId}/comments`, {
+        cache: "no-store",
+      });
       if (!res.ok) return;
       const body: unknown = await res.json();
       // Out-of-order responses are dropped: only the latest poll may update the list.
       if (seq !== pollSeq.current) return;
-      if (body && typeof body === "object" && "comments" in body && Array.isArray(body.comments)) {
-        dispatch({ type: "server", comments: body.comments.filter(isPublicComment) });
+      if (
+        body &&
+        typeof body === "object" &&
+        "comments" in body &&
+        Array.isArray(body.comments)
+      ) {
+        dispatch({
+          type: "server",
+          comments: body.comments.filter(isPublicComment),
+        });
       }
     } catch {
       /* offline — next tick will retry */
@@ -70,17 +92,30 @@ export function Comments({ eventId, initial, viewer, loginHref }: Props) {
           cache: "no-store",
         });
         const body: unknown = await res.json().catch(() => null);
-        if (res.ok && body && typeof body === "object" && "comment" in body && isPublicComment(body.comment)) {
+        if (
+          res.ok &&
+          body &&
+          typeof body === "object" &&
+          "comment" in body &&
+          isPublicComment(body.comment)
+        ) {
           dispatch({ type: "sent", clientId, comment: body.comment });
           return;
         }
         const error =
-          body && typeof body === "object" && "error" in body && typeof body.error === "string"
+          body &&
+          typeof body === "object" &&
+          "error" in body &&
+          typeof body.error === "string"
             ? body.error
-            : "Не отправлено. Попробуйте ещё раз.";
+            : "Не надіслано. Спробуйте ще раз.";
         dispatch({ type: "failed", clientId, error });
       } catch {
-        dispatch({ type: "failed", clientId, error: "Нет связи с сервером. Текст сохранён." });
+        dispatch({
+          type: "failed",
+          clientId,
+          error: "Немає зв'язку з сервером. Текст збережено.",
+        });
       }
     },
     [eventId],
@@ -90,10 +125,17 @@ export function Comments({ eventId, initial, viewer, loginHref }: Props) {
     e.preventDefault();
     if (!viewer) return;
     const text = draft.trim();
-    if (!text) return setDraftError("Напишите что-нибудь");
-    if (text.length > 1000) return setDraftError("Не больше 1000 символов");
+    if (!text) return setDraftError("Напишіть щось");
+    if (text.length > 1000) return setDraftError("Не більше 1000 символів");
     const clientId = newClientId();
-    dispatch({ type: "add", clientId, text, authorName: viewer.name, userId: viewer.id, createdAt: new Date().toISOString() });
+    dispatch({
+      type: "add",
+      clientId,
+      text,
+      authorName: viewer.name,
+      userId: viewer.id,
+      createdAt: new Date().toISOString(),
+    });
     setDraft("");
     setDraftError(null);
     void send(clientId, text);
@@ -106,18 +148,24 @@ export function Comments({ eventId, initial, viewer, loginHref }: Props) {
 
   return (
     <section className="comments" aria-labelledby="comments-title">
-      <h2 id="comments-title">Комментарии ({items.length})</h2>
-      {items.length === 0 ? <p className="muted">Пока никто не написал.</p> : null}
+      <h2 id="comments-title">Коментарі ({items.length})</h2>
+      {items.length === 0 ? (
+        <p className="muted">Поки ніхто не написав.</p>
+      ) : null}
       <ul className="comment-list" data-testid="comment-list">
         {items.map((c) => (
-          <li key={c.key} className={`comment comment-${c.status}`} data-status={c.status}>
+          <li
+            key={c.key}
+            className={`comment comment-${c.status}`}
+            data-status={c.status}
+          >
             <div className="comment-head">
               <strong>{c.authorName}</strong>
               <span className="muted">
                 {c.status === "sending"
-                  ? "отправляется…"
+                  ? "надсилається…"
                   : c.status === "failed"
-                    ? "не отправлено"
+                    ? "не надіслано"
                     : formatInstant(c.createdAt)}
               </span>
             </div>
@@ -125,8 +173,12 @@ export function Comments({ eventId, initial, viewer, loginHref }: Props) {
             {c.status === "failed" && c.clientId ? (
               <p className="comment-error" role="alert">
                 {c.error}{" "}
-                <button type="button" className="btn btn-small" onClick={() => retry(c.clientId ?? "", c.text)}>
-                  Отправить ещё раз
+                <button
+                  type="button"
+                  className="btn btn-small"
+                  onClick={() => retry(c.clientId ?? "", c.text)}
+                >
+                  Надіслати ще раз
                 </button>
               </p>
             ) : null}
@@ -136,7 +188,7 @@ export function Comments({ eventId, initial, viewer, loginHref }: Props) {
       {viewer ? (
         <form className="comment-form" onSubmit={submit}>
           <label htmlFor="comment-text" className="visually-hidden">
-            Ваш комментарий
+            Ваш коментар
           </label>
           <textarea
             id="comment-text"
@@ -144,19 +196,21 @@ export function Comments({ eventId, initial, viewer, loginHref }: Props) {
             onChange={(e) => setDraft(e.target.value)}
             rows={3}
             maxLength={1000}
-            placeholder="Ваш комментарий"
+            placeholder="Ваш коментар"
           />
           {draftError ? <p className="field-error">{draftError}</p> : null}
           <button type="submit" className="btn">
-            Отправить
+            Надіслати
           </button>
           <noscript>
-            <p className="muted">Для отправки комментариев нужен JavaScript.</p>
+            <p className="muted">
+              Для надсилання коментарів потрібен JavaScript.
+            </p>
           </noscript>
         </form>
       ) : (
         <p>
-          <a href={loginHref}>Войдите</a>, чтобы оставить комментарий.
+          <a href={loginHref}>Увійдіть</a>, щоб залишити коментар.
         </p>
       )}
     </section>

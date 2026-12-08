@@ -19,7 +19,8 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
   },
   webServer: {
-    command: `rm -f data/e2e.db data/e2e.db-wal data/e2e.db-shm && pnpm build && pnpm start -p ${PORT}`,
+    // Cross-platform cleanup (no `rm` in Windows cmd).
+    command: `node -e "for (const s of ['', '-wal', '-shm']) require('fs').rmSync('data/e2e.db' + s, { force: true })" && pnpm build && pnpm start -p ${PORT}`,
     url: `http://localhost:${PORT}/login`,
     timeout: 240_000,
     reuseExistingServer: false,

@@ -16,7 +16,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     categories.find((c) => c.slug === filters.category)?.name,
     cities.find((c) => c.slug === filters.city)?.name,
   ].filter(Boolean);
-  return { title: parts.length > 0 ? `События: ${parts.join(", ")}` : "События города" };
+  return { title: parts.length > 0 ? `Події: ${parts.join(", ")}` : "Події міста" };
 }
 
 /**
@@ -33,14 +33,14 @@ export default async function HomePage({ searchParams }: Props) {
 
   return (
     <>
-      <h1>События</h1>
+      <h1>Події</h1>
       <Filters filters={filters} cities={refs.cities} categories={refs.categories} />
       <p className="muted" data-testid="total">
-        Найдено: {idPage.total}
-        {totalPages > 1 ? ` · страница ${filters.page} из ${totalPages}` : null}
+        Знайдено: {idPage.total}
+        {totalPages > 1 ? ` · сторінка ${filters.page} з ${totalPages}` : null}
       </p>
       {events.length === 0 ? (
-        <p className="empty">По этим фильтрам ничего не нашлось.</p>
+        <p className="empty">За цими фільтрами нічого не знайшлося.</p>
       ) : (
         <div className="grid" data-testid="event-list">
           {events.map((event) => (

@@ -62,29 +62,29 @@ export function EventEditForm({ eventId, initial, covers, action }: Props) {
     <form action={formAction} onSubmit={onSubmit} className="edit-form" noValidate>
       {field(
         "title",
-        "Название",
+        "Назва",
         <input id="f-title" name="title" value={values.title} onChange={set("title")} aria-invalid={!!errors.title} aria-describedby={describedBy("title")} />,
       )}
       {field(
         "description",
-        "Описание",
+        "Опис",
         <textarea id="f-description" name="description" rows={8} value={values.description} onChange={set("description")} aria-invalid={!!errors.description} aria-describedby={describedBy("description")} />,
       )}
       <div className="field-row">
         {field(
           "price",
-          "Цена, ₴ (0 — бесплатно)",
+          "Ціна, ₴ (0 — безкоштовно)",
           <input id="f-price" name="price" inputMode="numeric" value={values.price} onChange={set("price")} aria-invalid={!!errors.price} aria-describedby={describedBy("price")} />,
         )}
         {field(
           "startsAt",
-          "Дата и время (Киев)",
+          "Дата і час (Київ)",
           <input id="f-startsAt" name="startsAt" type="datetime-local" value={values.startsAt} onChange={set("startsAt")} aria-invalid={!!errors.startsAt} aria-describedby={describedBy("startsAt")} />,
         )}
       </div>
       {field(
         "cover",
-        "Обложка",
+        "Обкладинка",
         <div className="cover-picker">
           <select id="f-cover" name="cover" value={values.cover} onChange={set("cover")} aria-invalid={!!errors.cover}>
             {covers.map((c) => (
@@ -93,7 +93,7 @@ export function EventEditForm({ eventId, initial, covers, action }: Props) {
               </option>
             ))}
           </select>
-          <img src={values.cover} alt="Предпросмотр обложки" width={240} height={135} />
+          <img src={values.cover} alt="Попередній перегляд обкладинки" width={240} height={135} />
         </div>,
       )}
 
@@ -104,11 +104,11 @@ export function EventEditForm({ eventId, initial, covers, action }: Props) {
       ) : null}
       {state.status === "saved" && !isPending ? (
         <p className="form-success" role="status" data-testid="form-success">
-          Сохранено. <Link href={`/events/${eventId}`}>Открыть страницу события</Link>
+          Збережено. <Link href={`/events/${eventId}`}>Відкрити сторінку події</Link>
         </p>
       ) : null}
       <button type="submit" className="btn" disabled={isPending}>
-        {isPending ? "Сохраняем…" : "Сохранить"}
+        {isPending ? "Зберігаємо…" : "Зберегти"}
       </button>
     </form>
   );

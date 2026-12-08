@@ -27,23 +27,23 @@ export async function saveEventAction(eventId: number, _prev: EditState, formDat
   const user = await getSessionUser();
   const event = await getEvent(eventId);
   if (accessStudioEvent(user, event) !== "allow" || !user || !event) {
-    return fail({ formError: "Нет доступа к этому событию. Войдите как его организатор." });
+    return fail({ formError: "Немає доступу до цієї події. Увійдіть як її організатор." });
   }
 
   const parsed = eventEditSchema.safeParse(values);
   if (!parsed.success) {
-    return fail({ fieldErrors: fieldErrorsFrom(parsed.error), formError: "Исправьте ошибки в форме." });
+    return fail({ fieldErrors: fieldErrorsFrom(parsed.error), formError: "Виправте помилки у формі." });
   }
 
   try {
     const result = await updateEvent(event, user.id, parsed.data);
     if (result === "duplicate-title") {
-      return fail({ fieldErrors: { title: "У вас уже есть событие с таким названием" }, formError: "Исправьте ошибки в форме." });
+      return fail({ fieldErrors: { title: "У вас вже є подія з такою назвою" }, formError: "Виправте помилки у формі." });
     }
-    if (result === "not-owner") return fail({ formError: "Нет доступа к этому событию." });
+    if (result === "not-owner") return fail({ formError: "Немає доступу до цієї події." });
   } catch (err) {
     if (!(err instanceof StorageWriteError)) throw err;
-    return fail({ formError: "Не удалось сохранить: сбой хранилища. Данные формы сохранены — попробуйте ещё раз." });
+    return fail({ formError: "Не вдалося зберегти: збій сховища. Дані форми збережено — спробуйте ще раз." });
   }
 
   return { status: "saved", values, fieldErrors: {}, formError: null, savedAt: Date.now() };

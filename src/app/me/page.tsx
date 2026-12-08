@@ -4,7 +4,7 @@ import { EventCard } from "@/components/EventCard";
 import { requireUser } from "@/lib/auth/session";
 import { getEvents, getRefs, getUserGoing } from "@/lib/data/queries";
 
-export const metadata: Metadata = { title: "Мои события", robots: { index: false } };
+export const metadata: Metadata = { title: "Мої події", robots: { index: false } };
 
 /**
  * Private page: the user comes only from this request's signed cookie, data is
@@ -18,13 +18,13 @@ export default async function MePage() {
 
   return (
     <>
-      <h1>Мои события</h1>
+      <h1>Мої події</h1>
       <p className="muted" data-testid="me-owner">
-        {user.name}: вы идёте на {events.length}
+        {user.name}: ви йдете на {events.length}
       </p>
       {events.length === 0 ? (
         <p className="empty">
-          Пока пусто. <Link href="/">Найдите что-нибудь на афише</Link>.
+          Поки порожньо. <Link href="/">Знайдіть щось на афіші</Link>.
         </p>
       ) : (
         <div className="grid" data-testid="my-events">

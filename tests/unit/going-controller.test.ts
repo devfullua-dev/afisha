@@ -7,7 +7,9 @@ import type { GoingState } from "@/lib/types";
  * "set to X", count derived from whether the row exists, random latency,
  * optional failure injection (nothing is written on failure).
  */
-function fakeServer(opts: { going?: boolean; others?: number; failWhen?: (call: number) => boolean } = {}) {
+function fakeServer(
+  opts: { going?: boolean; others?: number; latencyMs?: number; failWhen?: (call: number) => boolean } = {},
+) {
   let going = opts.going ?? false;
   const others = opts.others ?? 3;
   let calls = 0;
@@ -16,8 +18,8 @@ function fakeServer(opts: { going?: boolean; others?: number; failWhen?: (call: 
   const send: SendGoing = async (target) => {
     const call = ++calls;
     sent.push(target);
-    await new Promise((r) => setTimeout(r, 5 + Math.random() * 15));
-    if (opts.failWhen?.(call)) throw new GoingSendError("Сбой записи");
+    await new Promise((r) => setTimeout(r, opts.latencyMs ?? 5 + Math.random() * 15));
+    if (opts.failWhen?.(call)) throw new GoingSendError("Збій запису");
     going = target;
     clock += 1;
     return { going, count: others + (going ? 1 : 0), asOf: clock };
@@ -47,7 +49,9 @@ describe("GoingController — repeated clicks", () => {
   });
 
   it("7 clicks within a second → final screen state equals server state, no double count", async () => {
-    const server = fakeServer({ going: false, others: 3 });
+    // Real writes take ~500 ms; clicks must outpace the server. (On Windows a 3 ms
+    // timer really fires every ~15 ms, so 7 clicks span ~100 ms.)
+    const server = fakeServer({ going: false, others: 3, latencyMs: 250 });
     const c = new GoingController(server.state, server.send);
     await clickTimes(c, 7, 3); // ~7 clicks while requests are in flight
     await c.whenIdle();
@@ -115,7 +119,7 @@ describe("GoingController — rollback on error", () => {
     c.toggle();
     expect(c.getView()).toMatchObject({ going: true, count: 6 });
     await c.whenIdle();
-    expect(c.getView()).toEqual({ going: false, count: 5, pending: false, error: "Сбой записи" });
+    expect(c.getView()).toEqual({ going: false, count: 5, pending: false, error: "Збій запису" });
     expect(server.state.going).toBe(false);
   });
 

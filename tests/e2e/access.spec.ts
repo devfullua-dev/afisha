@@ -25,14 +25,14 @@ test("/studio обычному пользователю → 403, организ�
 
 test("два пользователя по очереди в одном браузере не видят данные друг друга", async ({ page }) => {
   await login(page, 7, "/me");
-  await expect(page.getByTestId("me-owner")).toContainText("Глеб");
+  await expect(page.getByTestId("me-owner")).toContainText("Гліб");
   const glebEvents = await page.locator("[data-testid=my-events] [data-event-id]").evaluateAll((els) =>
     els.map((e) => e.getAttribute("data-event-id")),
   );
 
   await login(page, 8, "/me");
   await expect(page.getByTestId("me-owner")).toContainText("Дарина");
-  await expect(page.getByTestId("me-owner")).not.toContainText("Глеб");
+  await expect(page.getByTestId("me-owner")).not.toContainText("Гліб");
   const darinaEvents = await page.locator("[data-testid=my-events] [data-event-id]").evaluateAll((els) =>
     els.map((e) => e.getAttribute("data-event-id")),
   );
@@ -50,9 +50,9 @@ test("два пользователя одновременно из разных
   const pb = await b.newPage();
   await Promise.all([login(pa, 9, "/me"), login(pb, 10, "/me")]);
   await Promise.all([pa.reload(), pb.reload()]);
-  await expect(pa.getByTestId("me-owner")).toContainText("Егор");
+  await expect(pa.getByTestId("me-owner")).toContainText("Єгор");
   await expect(pb.getByTestId("me-owner")).toContainText("Жанна");
-  await expect(pa.getByTestId("current-user")).toHaveText("Егор");
+  await expect(pa.getByTestId("current-user")).toHaveText("Єгор");
   await expect(pb.getByTestId("current-user")).toHaveText("Жанна");
   await a.close();
   await b.close();

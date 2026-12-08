@@ -18,7 +18,7 @@ async function loadEvent(rawId: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await loadEvent((await params).id);
-  if (!event) return { title: "Событие не найдено" };
+  if (!event) return { title: "Подію не знайдено" };
   return {
     title: event.title,
     description: event.description.slice(0, 160),
@@ -50,24 +50,24 @@ export default async function EventPage({ params }: Props) {
       </p>
       <h1>{event.title}</h1>
       <dl className="event-facts">
-        <dt>Когда</dt>
+        <dt>Коли</dt>
         <dd>
           <time dateTime={event.startsAt}>{formatStartsAt(event.startsAt)}</time>
         </dd>
-        <dt>Где</dt>
+        <dt>Де</dt>
         <dd>
           {event.venue}, {city?.name}
         </dd>
-        <dt>Цена</dt>
+        <dt>Ціна</dt>
         <dd data-testid="price">{formatPrice(event.price)}</dd>
-        <dt>Организатор</dt>
+        <dt>Організатор</dt>
         <dd>{organizer?.name}</dd>
-        <dt>Места</dt>
+        <dt>Місця</dt>
         <dd>
           <Suspense fallback={<SeatsFallback eventId={event.id} />}>
             <Seats eventId={event.id} capacity={event.capacity} />
           </Suspense>{" "}
-          <span className="muted">(вместимость {event.capacity})</span>
+          <span className="muted">(місткість {event.capacity})</span>
         </dd>
       </dl>
       <GoingButton

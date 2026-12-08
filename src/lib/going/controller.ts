@@ -21,10 +21,10 @@ export class GoingSendError extends Error {
 }
 
 const MAX_ROUNDS = 10;
-export const DEFAULT_ERROR = "Не удалось сохранить отметку. Попробуйте ещё раз.";
+export const DEFAULT_ERROR = "Не вдалося зберегти позначку. Спробуйте ще раз.";
 
 /**
- * Optimistic "Пойду" button logic, framework-free.
+ * Optimistic "Піду" button logic, framework-free.
  *
  *  - `confirmed` is the last state the server acknowledged.
  *  - `desired` is what the user wants right now; every click flips it and the

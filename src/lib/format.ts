@@ -1,4 +1,4 @@
-const dateTimeFmt = new Intl.DateTimeFormat("ru-RU", {
+const dateTimeFmt = new Intl.DateTimeFormat("uk-UA", {
   timeZone: "UTC",
   weekday: "short",
   day: "numeric",
@@ -7,13 +7,13 @@ const dateTimeFmt = new Intl.DateTimeFormat("ru-RU", {
   minute: "2-digit",
 });
 
-/** `YYYY-MM-DDTHH:mm` (Kyiv wall time) → "пт, 12 декабря, 19:30". Same output on server and client. */
+/** `YYYY-MM-DDTHH:mm` (Kyiv wall time) → "пт, 12 грудня, 19:30". Same output on server and client. */
 export function formatStartsAt(startsAt: string): string {
   const d = new Date(`${startsAt}:00Z`);
   return Number.isNaN(d.getTime()) ? startsAt : dateTimeFmt.format(d);
 }
 
-const instantFmt = new Intl.DateTimeFormat("ru-RU", {
+const instantFmt = new Intl.DateTimeFormat("uk-UA", {
   timeZone: "Europe/Kyiv",
   day: "numeric",
   month: "short",
@@ -28,7 +28,7 @@ export function formatInstant(iso: string): string {
 }
 
 export function formatPrice(price: number): string {
-  return price === 0 ? "Бесплатно" : `${price.toLocaleString("ru-RU")} ₴`;
+  return price === 0 ? "Безкоштовно" : `${price.toLocaleString("uk-UA")} ₴`;
 }
 
 export function parseEventId(raw: string): number | null {

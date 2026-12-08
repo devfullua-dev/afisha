@@ -1,6 +1,6 @@
-# CLAUDE.md — «Афиша»
+# CLAUDE.md — «Афіша»
 
-Тестове завдання: афіша подій міста. Next.js 15.5 (App Router) + React 19 + TypeScript strict + SQLite (`better-sqlite3`). Повний опис рішень — у `README.md` (російською, як і ТЗ та UI).
+Тестове завдання: афіша подій міста. Next.js 15.5 (App Router) + React 19 + TypeScript strict + SQLite (`better-sqlite3`). Повний опис рішень — у `README.md` (українською, як і UI).
 
 ## Команди
 
@@ -46,9 +46,9 @@ pnpm check                    # typecheck + lint + test
 
 - TypeScript strict, **без `any`** (і без `as any`); `noUncheckedIndexedAccess` увімкнено.
 - Серверні модулі імпортують `server-only`. Клієнтські компоненти не імпортують `lib/data`, `lib/storage`, `lib/db`.
-- Записи «Пойду» — ідемпотентне «встановити», не «перемкнути». Коментарі — ідемпотентні за `(user_id, client_id)`.
+- Записи «Піду» — ідемпотентне «встановити», не «перемкнути». Коментарі — ідемпотентні за `(user_id, client_id)`.
 - Валідація форми кабінету — одна zod-схема `src/lib/validation.ts` для клієнта й сервера; серверні помилки повертаються по полях.
-- UI-тексти — російською (як у ТЗ).
+- UI-тексти — українською.
 
 ## Обмеження
 

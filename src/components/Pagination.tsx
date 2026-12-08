@@ -9,7 +9,7 @@ export function Pagination({ filters, totalPages }: { filters: EventFilters; tot
     (p) => p === 1 || p === totalPages || Math.abs(p - page) <= 2,
   );
   return (
-    <nav className="pagination" aria-label="Страницы">
+    <nav className="pagination" aria-label="Сторінки">
       {page > 1 ? (
         <Link href={`/${filtersToQuery(filters, { page: page - 1 })}`} rel="prev">
           ← Назад
@@ -31,7 +31,7 @@ export function Pagination({ filters, totalPages }: { filters: EventFilters; tot
       ))}
       {page < totalPages ? (
         <Link href={`/${filtersToQuery(filters, { page: page + 1 })}`} rel="next">
-          Вперёд →
+          Вперед →
         </Link>
       ) : null}
     </nav>

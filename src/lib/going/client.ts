@@ -14,9 +14,9 @@ export async function sendGoing(eventId: number, going: boolean): Promise<GoingS
       cache: "no-store",
     });
   } catch {
-    throw new GoingSendError("Нет связи с сервером. Отметка не сохранена.");
+    throw new GoingSendError("Немає зв'язку з сервером. Позначку не збережено.");
   }
-  if (res.status === 401) throw new GoingSendError("Войдите, чтобы отмечать события.", "unauthorized");
+  if (res.status === 401) throw new GoingSendError("Увійдіть, щоб відмічати події.", "unauthorized");
   const body: unknown = await res.json().catch(() => null);
   if (!res.ok || !isGoingState(body)) {
     const message =

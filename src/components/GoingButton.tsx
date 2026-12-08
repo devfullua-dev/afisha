@@ -40,7 +40,7 @@ export function GoingButton({ eventId, userId, initial, returnTo, size = "sm" }:
 
   const counter = (
     <span className="going-count" data-testid="going-count" aria-live="polite">
-      Пойдут: {view.count}
+      Підуть: {view.count}
     </span>
   );
 
@@ -48,7 +48,7 @@ export function GoingButton({ eventId, userId, initial, returnTo, size = "sm" }:
     return (
       <div className={`going going-${size}`}>
         <a className="btn btn-outline" href={`/login?next=${encodeURIComponent(returnTo)}`}>
-          Пойду
+          Піду
         </a>
         {counter}
       </div>
@@ -74,7 +74,7 @@ export function GoingButton({ eventId, userId, initial, returnTo, size = "sm" }:
         aria-busy={view.pending}
         data-testid="going-button"
       >
-        {view.going ? "✓ Иду" : "Пойду"}
+        {view.going ? "✓ Іду" : "Піду"}
         {view.pending ? <span className="dot" aria-hidden /> : null}
       </button>
       {counter}
@@ -82,7 +82,7 @@ export function GoingButton({ eventId, userId, initial, returnTo, size = "sm" }:
         <p className="going-error" role="alert">
           {view.error}{" "}
           <button type="button" className="link" onClick={() => controller?.dismissError()}>
-            Скрыть
+            Сховати
           </button>
         </p>
       ) : null}
